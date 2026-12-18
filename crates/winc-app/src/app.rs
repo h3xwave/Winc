@@ -319,6 +319,8 @@ pub enum UserEvent {
     ToolChoice(Box<ToolAnswer>),
     /// 确认框中同意运行参数所指的运行配置。
     RunApproved(Box<terminal::run::RunEntry>),
+    /// 确认 Java 行号栏方案后再查找仍然有效的配置。
+    JavaRunApproved(Box<editor::java_run::JavaRunSelection>),
     /// 提示框中回答了是否信任 Git 仓库（第一个参数）指纹为第二个参数的配置。
     GitTrust(PathBuf, u64, bool),
     /// 已取得用户 shell 的环境，格式化工具在其 `PATH` 中查找。

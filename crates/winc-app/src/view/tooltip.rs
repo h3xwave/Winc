@@ -243,7 +243,7 @@ fn button_tip(app: &App) -> Option<(Rect, String)> {
             .to_owned(),
         ),
         Hover::JavaRun(spot) => {
-            let &(button, _) = app.hits.java_runs.iter().find(|(_, hit)| *hit == spot)?;
+            let button = app.hovered_java_run(spot)?;
             (button, t!("terminal-java-run-select").to_owned())
         }
         Hover::HttpRun(line) => match app.hits.http_runs.iter().find(|(_, l)| *l == line) {

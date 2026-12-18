@@ -657,11 +657,17 @@ impl App {
             self.edit_run_configs();
             return;
         };
-        self.confirm_run_entry(entry);
+        self.confirm_run_entry(entry, |entry| {
+            UserEvent::RunApproved(Box::new(entry.clone()))
+        });
     }
 
     /// 运行明确指定的配置，沿用终端运行配置的审批和启动流程。
-    pub(in crate::app) fn confirm_run_entry(&mut self, entry: RunEntry) {
+    pub(in crate::app) fn confirm_run_entry(
+        &mut self,
+        entry: RunEntry,
+        approved: impl Fn(&RunEntry) -> UserEvent + 'static,
+    ) {
         let config = &entry.config;
         let key = trust_key(&entry.folder, config);
         let trusted = self.state.command_approved(&key, &config.approval());
@@ -695,7 +701,7 @@ impl App {
             AlertButton::cancel(t!("common-cancel")),
         ];
         self.show_alert(&message, &detail, buttons, None, move |index, _| {
-            (index == 0).then(|| UserEvent::RunApproved(Box::new(entry.clone())))
+            (index == 0).then(|| approved(&entry))
         });
     }
 

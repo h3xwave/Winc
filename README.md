@@ -121,7 +121,7 @@ In a project's `.winc/run.json`, add optional `javaMain` to each launch profile 
 }
 ```
 
-Open the source file and click its gutter triangle to choose a matching profile. Unbound commands stay in the terminal's Run menu. The triangle uses the existing command confirmation and terminal; it does not infer a project classpath or add an integrated Java debugger. With Maven/Spring Boot, keep your existing launch command, arguments, and working directory and add the path to the actual main source file.
+Open the source file and click its gutter triangle to choose a matching profile. Unbound commands stay in the terminal's Run menu. The triangle uses the existing command confirmation and terminal. Detection checks source syntax and visible same-file declarations/imports, not the rest of the Java classpath, so the marker alone does not guarantee launchability. It does not infer a project classpath or provide a Java debugger. With Maven/Spring Boot, keep your existing launch command, arguments, and working directory and add the path to the actual main source file.
 
 ## Command Line
 

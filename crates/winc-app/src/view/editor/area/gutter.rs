@@ -198,7 +198,8 @@ impl Screen<'_> {
             self.lh,
         );
         let palette = &*self.app.palette;
-        if self.app.pointer.hover == Hover::JavaRun(spot) {
+        let (x, y) = self.app.mouse_position();
+        if self.app.pointer.hover == Hover::JavaRun(spot) && button.contains(x, y) {
             frame.rect_clipped(
                 button.inset(1.0, 1.0),
                 RADIUS_ROW,

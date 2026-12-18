@@ -30,6 +30,24 @@ pub struct JavaRunMenu {
     pub(crate) profiles: Vec<RunConfig>,
 }
 
+/// 用户选择的确切配置；不因菜单排序、工作区切换或弹窗期间编辑而改成另一项。
+#[derive(Debug, Clone)]
+pub struct JavaRunSelection {
+    spot: JavaRunSpot,
+    root: PathBuf,
+    config: RunConfig,
+}
+
+impl JavaRunMenu {
+    pub(in crate::app) fn selection(&self, index: usize) -> Option<JavaRunSelection> {
+        Some(JavaRunSelection {
+            spot: self.spot,
+            root: self.root.clone(),
+            config: self.profiles.get(index)?.clone(),
+        })
+    }
+}
+
 fn owner<'a>(file: &Path, folders: impl Iterator<Item = &'a Path>) -> Option<&'a Path> {
     folders
         .filter(|folder| file.starts_with(folder))
@@ -115,23 +133,43 @@ impl App {
     }
 
     pub(in crate::app) fn run_java_profile(&mut self, menu: JavaRunMenu, index: usize) {
-        // index 只访问弹出菜单时保存的列表；刷新后的配置始终按根和完整内容查找。
-        let Some(selected) = menu.profiles.get(index).cloned() else {
-            return;
-        };
+        if let Some(selection) = menu.selection(index) {
+            self.load_java_run(selection, false);
+        }
+    }
+
+    pub(in crate::app) fn approved_java_run(&mut self, selection: JavaRunSelection) {
+        // 系统确认框显示期间，源文件或运行配置仍可能被外部修改。
+        self.load_java_run(selection, true);
+    }
+
+    fn load_java_run(&mut self, selection: JavaRunSelection, approved: bool) {
         self.reload_run_configs_then(move |app| {
-            let entry = app.java_run_at(menu.spot).and_then(|(root, relative)| {
-                if root != menu.root {
-                    return None;
-                }
-                exact_profile(&app.run.list, root, relative, &selected).cloned()
-            });
-            if let Some(entry) = entry {
-                app.confirm_run_entry(entry);
-            } else {
-                app.notify(NoticeKind::Warning, t!("terminal-java-run-stale"));
+            let entry = app
+                .java_run_at(selection.spot)
+                .and_then(|(root, relative)| {
+                    if root != selection.root {
+                        return None;
+                    }
+                    exact_profile(&app.run.list, root, relative, &selection.config).cloned()
+                });
+            match entry {
+                Some(entry) if approved => app.approved_run(entry),
+                Some(entry) => app.confirm_run_entry(entry, move |_| {
+                    UserEvent::JavaRunApproved(Box::new(selection.clone()))
+                }),
+                None => app.notify(NoticeKind::Warning, t!("terminal-java-run-stale")),
             }
         });
+    }
+
+    /// 同一文档可以在两个窗格显示；悬停提示必须取实际指针所在的那个矩形。
+    pub(crate) fn hovered_java_run(&self, spot: JavaRunSpot) -> Option<Rect> {
+        let (x, y) = self.mouse_position();
+        self.hits
+            .java_runs
+            .iter()
+            .find_map(|(rect, hit)| (*hit == spot && rect.contains(x, y)).then_some(*rect))
     }
 }
 
