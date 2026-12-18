@@ -235,6 +235,8 @@ pub struct Hits {
     pub(crate) tab_switch: Vec<(Rect, usize)>,
     /// `.http` 文件行号栏中发送请求的按钮的位置和请求行的行号（从 0 起）。
     pub(crate) http_runs: Vec<(Rect, usize)>,
+    /// Java main 的运行按钮位置，保留所属文档以区分多个窗格。
+    pub(crate) java_runs: Vec<(Rect, crate::app::editor::java_run::JavaRunSpot)>,
 }
 
 impl Hits {
@@ -313,6 +315,7 @@ impl Hits {
             keys_parts,
             tab_switch,
             http_runs,
+            java_runs,
         } = self;
         lsp_diagnostics.clear();
         inlays.clear();
@@ -386,5 +389,6 @@ impl Hits {
         keys_parts.clear();
         tab_switch.clear();
         http_runs.clear();
+        java_runs.clear();
     }
 }

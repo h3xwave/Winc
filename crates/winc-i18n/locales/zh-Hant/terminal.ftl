@@ -94,6 +94,8 @@ terminal-image-saved-elsewhere = 剪貼簿中的圖片已存為：{ $path }
 
 terminal-shell-select = 選擇 Shell
 terminal-run-select = 選擇執行設定
+terminal-java-run-select = 選擇 Java 啟動設定
+terminal-java-run-stale = Java 入口或啟動設定已變更，未啟動。
 terminal-run-again = 重新執行
 terminal-run-confirm = 要執行「{ $name }」嗎？
 terminal-run-confirm-detail = 此命令來自專案的 .winc/run.json，將以目前使用者的許可權執行。請僅在信任此專案時執行。

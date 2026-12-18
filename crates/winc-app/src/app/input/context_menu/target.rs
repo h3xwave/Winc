@@ -181,6 +181,8 @@ pub enum MenuTarget {
     LspActions,
     /// 终端面板标签栏上的运行配置列表。
     RunConfigs,
+    /// Java 源文件行号栏的运行配置快照。
+    JavaRun(crate::app::editor::java_run::JavaRunMenu),
     /// 终端面板标签栏上可选的 shell。
     TerminalShells,
     /// 提交视图改动列表里的一个文件。

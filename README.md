@@ -109,6 +109,20 @@ curl --proto '=https' --tlsv1.2 -fLO https://winc.si/releases/arch/install-arch.
 
 The portable ZIP keeps settings and state in the `data` folder beside `winc.exe`. Without that folder, they are kept in the user profile.
 
+## Java gutter run
+
+In a project's `.winc/run.json`, add optional `javaMain` to each launch profile that should appear beside the conventional `public static void main(String[] args)` of the file's top-level type. The path is relative to the workspace folder that owns the source file.
+
+```json
+{
+  "configurations": [
+    { "name": "Java Dev", "command": "java", "args": ["src/Main.java"], "javaMain": "src/Main.java" }
+  ]
+}
+```
+
+Open the source file and click its gutter triangle to choose a matching profile. Unbound commands stay in the terminal's Run menu. The triangle uses the existing command confirmation and terminal; it does not infer a project classpath or add an integrated Java debugger. With Maven/Spring Boot, keep your existing launch command, arguments, and working directory and add the path to the actual main source file.
+
 ## Command Line
 
 ```bash

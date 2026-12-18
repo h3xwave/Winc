@@ -493,7 +493,10 @@ impl App {
 
     /// 同 [`App::reload_run_configs`]，配置读好换上后在界面线程上调用 `after`；期间换了目录时
     /// 不调用。
-    fn reload_run_configs_then(&mut self, after: impl FnOnce(&mut App) + 'static) {
+    pub(in crate::app) fn reload_run_configs_then(
+        &mut self,
+        after: impl FnOnce(&mut App) + 'static,
+    ) {
         self.load_run_configs_then(None, after);
     }
 
@@ -654,6 +657,11 @@ impl App {
             self.edit_run_configs();
             return;
         };
+        self.confirm_run_entry(entry);
+    }
+
+    /// 运行明确指定的配置，沿用终端运行配置的审批和启动流程。
+    pub(in crate::app) fn confirm_run_entry(&mut self, entry: RunEntry) {
         let config = &entry.config;
         let key = trust_key(&entry.folder, config);
         let trusted = self.state.command_approved(&key, &config.approval());

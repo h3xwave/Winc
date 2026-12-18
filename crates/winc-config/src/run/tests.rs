@@ -49,3 +49,28 @@ fn the_template_is_valid_and_never_overwrites() {
     );
     std::fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn java_source_binding_is_optional_and_rejects_paths_outside_the_workspace() {
+    let path = Path::new("/work/.winc/run.json");
+    let (configs, errors) = parse_run_configs(
+        path,
+        r#"{"configurations":[
+            {"name":"Deploy","command":"mvn deploy"},
+            {"name":"Run","command":"java","javaMain":"admin\\src\\Main.java"},
+            {"name":"Traversal","command":"java","javaMain":"../Main.java"},
+            {"name":"Drive","command":"java","javaMain":"D:/Main.java"},
+            {"name":"Absolute","command":"java","javaMain":"/Main.java"},
+            {"name":"Wrong type","command":"java","javaMain":true}
+        ]}"#,
+    );
+    assert_eq!(errors.len(), 4, "{errors:?}");
+    assert_eq!(configs.len(), 2);
+    assert_eq!(configs[0].name, "Deploy");
+    assert_eq!(configs[0].java_main, None);
+    assert_eq!(configs[1].java_main.as_deref(), Some("admin/src/Main.java"));
+
+    let mut unbound = configs[1].clone();
+    unbound.java_main = None;
+    assert_eq!(unbound.approval(), configs[1].approval());
+}

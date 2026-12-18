@@ -98,6 +98,15 @@ impl App {
                     tooltip: source.map(|s| winc_editor::display_path(&s.dir, None)),
                 }
             }
+            MenuCommand::JavaRun(i) => {
+                let name = self.overlays.context_menu.as_ref().and_then(|menu| {
+                    let MenuTarget::JavaRun(java) = &menu.target else {
+                        return None;
+                    };
+                    java.profiles.get(i).map(|profile| profile.name.as_str())
+                });
+                MenuLabel::plain(name.unwrap_or_default())
+            }
             MenuCommand::RunSelect(i) => {
                 let entry = self.run.list.get(i);
                 // 名字就是命令时不重复显示。

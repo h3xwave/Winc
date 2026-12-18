@@ -60,6 +60,7 @@ impl Screen<'_> {
             long_hits,
             inline_blame_hit,
             http_hits,
+            java_hits,
             lsp_hits,
             inlay_hits,
             faded,
@@ -226,7 +227,7 @@ impl Screen<'_> {
             prefix: std::cell::OnceCell::new(),
         };
 
-        self.draw_gutter(frame, &row, number, (lsp_actions, http_hits));
+        self.draw_gutter(frame, &row, number, (lsp_actions, http_hits, java_hits));
         self.draw_guides(
             frame,
             &row,
@@ -288,7 +289,7 @@ impl Screen<'_> {
         frame: &mut Frame<'_>,
         row: &Row<'_>,
         number: &mut String,
-        (lsp_actions, http_hits): (&mut Option<Rect>, &mut LineHits),
+        (lsp_actions, http_hits, java_hits): GutterHits<'_>,
     ) {
         let line_numbers = self.app.line_numbers_shown();
         if line_numbers {
@@ -299,7 +300,7 @@ impl Screen<'_> {
         if line_numbers {
             if self.doc.lsp_attached() && self.lsp_action == Some(row.line) {
                 *lsp_actions = Some(self.draw_quick_fix(frame, row));
-            } else {
+            } else if !self.draw_java_run(frame, row, java_hits) {
                 self.draw_bookmark(frame, row);
             }
             self.draw_http_run(frame, row, http_hits);
@@ -1288,6 +1289,7 @@ impl Screen<'_> {
         if let Some((_, color, nth)) = gutter
             && self.app.line_numbers_shown()
             && !self.doc.bookmarks().contains(row.line)
+            && !self.is_java_run_line(row.line)
             && self.lsp_action != Some(row.line)
         {
             let rect = self.draw_problem_dot(frame, row, color);

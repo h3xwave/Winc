@@ -83,6 +83,7 @@ impl Install {
             command: words.next()?.to_owned(),
             args: words.map(str::to_owned).collect(),
             cwd: None,
+            java_main: None,
             env: self
                 .cmd_path
                 .iter()

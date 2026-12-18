@@ -47,6 +47,7 @@ impl App {
                 | Target::Placeholder(_)
                 | Target::Start(_)
                 | Target::HttpRun(_)
+                | Target::JavaRun(_)
         )
     }
 
@@ -740,6 +741,7 @@ impl App {
             Target::Start(action) => self.run_start_action(action),
             Target::Sticky(row) => self.click_sticky(row, x),
             Target::Folded(line) => self.click_folded(line),
+            Target::JavaRun(spot) => self.open_java_run_menu(spot, (x, y)),
             Target::HttpRun(line) => {
                 self.send_http_request(Some(line));
             }

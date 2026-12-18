@@ -397,6 +397,7 @@ fn run_fields(item: &Json, name: String) -> Result<RunConfig, Issue> {
         command,
         args,
         cwd,
+        java_main: None,
         env: environment(item)?,
     })
 }

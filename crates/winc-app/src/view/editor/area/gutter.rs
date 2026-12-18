@@ -168,6 +168,54 @@ impl Screen<'_> {
         )
     }
 
+    pub(super) fn is_java_run_line(&self, line: usize) -> bool {
+        self.java_lines
+            .as_ref()
+            .is_some_and(|lines| lines.binary_search(&line).is_ok())
+    }
+
+    /// Java main 的启动按钮使用书签一栏，保留同一行上已有书签和快速修复的优先级。
+    pub(super) fn draw_java_run(
+        &self,
+        frame: &mut Frame<'_>,
+        row: &Row<'_>,
+        hits: &mut JavaButtonHits,
+    ) -> bool {
+        use crate::app::editor::java_run::JavaRunSpot;
+
+        if !self.is_java_run_line(row.line) || self.doc.bookmarks().contains(row.line) {
+            return false;
+        }
+        let spot = JavaRunSpot {
+            doc: self.doc.id,
+            revision: self.doc.revision,
+            line: row.line,
+        };
+        let button = Rect::new(
+            self.gutter.x + self.blame_w,
+            row.gutter_y,
+            GUTTER_PADDING,
+            self.lh,
+        );
+        let palette = &*self.app.palette;
+        if self.app.pointer.hover == Hover::JavaRun(spot) {
+            frame.rect_clipped(
+                button.inset(1.0, 1.0),
+                RADIUS_ROW,
+                palette.hover,
+                self.gutter,
+            );
+        }
+        icons::play_solid(
+            frame,
+            self.bookmark_center(row),
+            palette.git_added,
+            self.gutter,
+        );
+        hits.push((button.intersect(self.gutter), spot));
+        true
+    }
+
     /// `.http` 文件中请求行的发送按钮，位于书签的位置（该行有书签时不画），位置记入 `hits`。
     ///
     /// 发送中的请求转动（关闭动画效果时是静止的停止方块），点击即取消；刚结束的请求显示结果

@@ -303,6 +303,8 @@ pub enum MenuCommand {
     LatexRunRc,
     /// 选中第几个运行配置。
     RunSelect(usize),
+    /// 按 Java 行号栏菜单打开时保存的列表选择配置。
+    JavaRun(usize),
     /// 用第几个 shell 新建终端。
     NewTerminalShell(usize),
     /// 终端面板「+」菜单：选一台 SSH 主机，在其上新建终端。
