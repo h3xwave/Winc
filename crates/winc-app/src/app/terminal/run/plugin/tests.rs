@@ -145,6 +145,7 @@ fn plugin_selection_text_uses_shell_argument_rules() {
         name: "Selection".to_owned(),
         args: Vec::new(),
         cwd: None,
+        java_main: None,
         env: Vec::new(),
     };
     let resolve = |kind, value: &str| {
@@ -209,6 +210,7 @@ fn powershell_refuses_values_that_native_programs_would_split() {
         name: "Selection".to_owned(),
         args: vec!["--text".into(), "${selection:text}".into()],
         cwd: None,
+        java_main: None,
         env: Vec::new(),
     };
     let resolve = |value: &str, spawned| {
@@ -259,6 +261,7 @@ fn cmd_plugin_runs_quote_the_program_and_skip_the_current_folder() {
         name: "Zig".to_owned(),
         args: Vec::new(),
         cwd: None,
+        java_main: None,
         env: Vec::new(),
     };
     let root = Path::new(r"C:\code\project");
@@ -285,6 +288,7 @@ fn secret_values_stay_out_of_launch_arguments() {
         command: "deploy".to_owned(),
         args: Vec::new(),
         cwd: None,
+        java_main: None,
         env: vec![
             ("MODE".to_owned(), "fast".to_owned()),
             ("TOKEN".to_owned(), secret.to_owned()),

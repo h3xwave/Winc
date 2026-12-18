@@ -198,3 +198,159 @@ fn switching_terminal_tabs_syncs_selected_run_config() {
     assert_eq!(current(&app), "web");
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+const JAVA_FILE: &str = r#"{"configurations": [
+    {"name": "Deploy", "command": "mvn deploy"},
+    {"name": "Java Dev", "command": "java", "args": ["Main.java"], "javaMain": "Main.java"},
+    {"name": "Other file", "command": "echo other", "javaMain": "Other.java"}
+]}"#;
+
+fn app_with_java(name: &str) -> (App, std::path::PathBuf) {
+    app_with_java_source(
+        name,
+        "class Main {\n    // public static void main(String[] args) {}\n    public static void main(String[] args) {}\n}\n",
+    )
+}
+
+fn app_with_java_source(name: &str, code: &str) -> (App, std::path::PathBuf) {
+    let dir = sample_folder(name);
+    std::fs::create_dir_all(dir.join(".winc")).unwrap();
+    std::fs::write(dir.join(".winc/run.json"), JAVA_FILE).unwrap();
+    let source = dir.join("Main.java");
+    std::fs::write(&source, code).unwrap();
+    let mut app = app_with(&source, false);
+    app.config.terminal_enabled = Some(true);
+    app.reload_run_configs();
+    app.relayout();
+    paint(&mut app);
+    (app, dir)
+}
+
+fn open_java_menu(app: &mut App) {
+    use crate::app::input::context_menu::{MenuCommand, MenuTarget};
+
+    let &[(button, spot)] = app.hits.java_runs.as_slice() else {
+        panic!("唯一的标记应在真正的 Java main 声明旁");
+    };
+    assert_eq!(spot.line, 2);
+    click(app, (button.x + button.w / 2.0, button.y + button.h / 2.0));
+    let menu = app
+        .overlays
+        .context_menu
+        .as_ref()
+        .expect("点击后显示启动方案");
+    let MenuTarget::JavaRun(java) = &menu.target else {
+        panic!("应打开 Java 启动菜单");
+    };
+    assert_eq!(java.profiles.len(), 1);
+    assert_eq!(app.menu_label(MenuCommand::JavaRun(0)).title, "Java Dev");
+}
+
+#[test]
+fn java_gutter_starts_the_clicked_profile_not_the_global_selection() {
+    use crate::app::input::context_menu::MenuCommand;
+    let (mut app, dir) = app_with_java("run-java-gutter");
+    let log = app.attach_recording_helper(&dir);
+    app.select_run_config(0);
+    assert_eq!(app.run.current().unwrap().config.name, "Deploy");
+    open_java_menu(&mut app);
+    app.run_menu_command(MenuCommand::JavaRun(0));
+    assert_eq!(app.terminal.tabs.len(), 1);
+    let sent = app.sent_to_helper(&log);
+    assert!(sent.iter().any(|item| matches!(
+        item, ToHelper::Spawn { args, .. } if args.last().is_some_and(|line| line == b"java Main.java")
+    )), "{sent:?}");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn java_gutter_does_not_run_when_the_menu_profile_changed_on_disk() {
+    use crate::app::input::context_menu::MenuCommand;
+    let (mut app, dir) = app_with_java("run-java-stale");
+    let log = app.attach_recording_helper(&dir);
+    open_java_menu(&mut app);
+    std::fs::write(
+        dir.join(".winc/run.json"),
+        JAVA_FILE.replace("[\"Main.java\"]", "[\"Changed.java\"]"),
+    )
+    .unwrap();
+    app.run_menu_command(MenuCommand::JavaRun(0));
+    assert_eq!(spawned(&app.sent_to_helper(&log)), 0);
+    assert!(app.terminal.tabs.is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn java_gutter_uses_physical_cr_lines_with_unicode_escape_comments() {
+    let (app, dir) = app_with_java_source(
+        "run-java-cr",
+        concat!(
+            "class Main {\r",
+            r"\u002f\u002f public static void main(String[] args) {}",
+            "\r",
+            "public @Deprecated static <T> void main(String[] args) {}\r}\r",
+        ),
+    );
+    let &[(rect, spot)] = app.hits.java_runs.as_slice() else {
+        panic!("只有真正入口的物理行绘制三角");
+    };
+    assert_eq!(spot.line, 2);
+    assert!(rect.w > 0.0 && rect.h > 0.0);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn java_approval_revalidates_again_after_the_confirmation_dialog() {
+    use crate::app::input::context_menu::MenuTarget;
+
+    for (name, change, expected_spawns) in [
+        ("run-java-approved-same", None, 1),
+        (
+            "run-java-approved-delete",
+            Some(r#"{"configurations":[]}"#.to_owned()),
+            0,
+        ),
+        (
+            "run-java-approved-arguments",
+            Some(JAVA_FILE.replace("[\"Main.java\"]", "[\"Changed.java\"]")),
+            0,
+        ),
+    ] {
+        let (mut app, dir) = app_with_java(name);
+        let log = app.attach_recording_helper(&dir);
+        open_java_menu(&mut app);
+        let menu = app.overlays.context_menu.take().unwrap();
+        let MenuTarget::JavaRun(java) = menu.target else {
+            panic!("应有 Java 启动菜单");
+        };
+        let selection = java.selection(0).unwrap();
+        if let Some(change) = change {
+            std::fs::write(dir.join(".winc/run.json"), change).unwrap();
+        }
+        // 模拟来自确认框的同一事件；正常窗口先显示权限提示，再经这条路径重新读取配置。
+        app.handle_event(UserEvent::JavaRunApproved(Box::new(selection)));
+        assert_eq!(
+            spawned(&app.sent_to_helper(&log)),
+            expected_spawns,
+            "{name}"
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
+fn java_gutter_hover_is_anchored_to_the_actual_split_pane() {
+    let (mut app, dir) = app_with_java("run-java-split-hover");
+    app.run_action(crate::keymap::Action::SplitRight);
+    paint(&mut app);
+    let &[(one, spot), (two, same)] = app.hits.java_runs.as_slice() else {
+        panic!("两个窗格都应绘制同一入口");
+    };
+    assert_eq!(spot, same);
+    assert_ne!(one.x, two.x);
+    for rect in [one, two] {
+        app.on_mouse_move(rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
+        assert_eq!(app.hovered_java_run(spot), Some(rect));
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}

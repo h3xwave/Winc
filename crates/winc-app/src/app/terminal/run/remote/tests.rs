@@ -15,6 +15,7 @@ fn config(env: &[(&str, &str)]) -> RunConfig {
         command: "make".to_owned(),
         args: vec!["a b".to_owned()],
         cwd: None,
+        java_main: None,
         env: env
             .iter()
             .map(|&(name, value)| (name.to_owned(), value.to_owned()))

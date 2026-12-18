@@ -279,6 +279,7 @@ config-value-hidden = (value hidden)
 config-language-suggest = Unknown language “{ $language }”. Did you mean “{ $suggestion }”?
 config-format-command-type = { $name } must be a command string or false
 config-run-required = { $name } must be a non-empty string without NUL characters
+config-run-java-main = javaMain must be a workspace-relative .java path without . or .. segments
 config-run-string = { $name } must contain only strings without NUL characters
 config-run-entry = “{ $name }” · { $message }
 config-problems = Configuration problems ({ $count })

@@ -977,6 +977,9 @@ impl App {
                     .chain(rc.into_iter().filter(|_| self.latex_rc_skipped()))
                     .collect()
             }
+            MenuTarget::JavaRun(menu) => (0..menu.profiles.len())
+                .map(|i| MenuEntry::Item(MenuCommand::JavaRun(i), true))
+                .collect(),
             MenuTarget::RunConfigs => {
                 // 各目录的配置之间以分隔线隔开。
                 let mut entries = Vec::new();

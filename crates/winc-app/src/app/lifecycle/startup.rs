@@ -114,6 +114,7 @@ impl App {
             diff: Default::default(),
             status: Default::default(),
             caches: crate::app::editor::EditorCaches {
+                java_main_lines: Default::default(),
                 sticky_cache: std::collections::HashMap::new(),
                 wraps: Arc::default(),
                 compares: Default::default(),

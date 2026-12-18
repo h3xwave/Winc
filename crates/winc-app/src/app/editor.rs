@@ -20,6 +20,8 @@ pub(super) mod format;
 pub(crate) mod hex;
 pub(super) mod hint;
 pub(crate) mod http;
+mod java_main;
+pub(crate) mod java_run;
 pub(crate) mod links;
 pub(super) mod navigation;
 pub(super) mod paste;
@@ -30,6 +32,7 @@ pub(super) mod symbols;
 
 /// 编辑区跨帧复用的缓存和待采用的计算结果。
 pub(crate) struct EditorCaches {
+    pub(in crate::app) java_main_lines: editor::java_run::MainLines,
     /// 粘滞滚动的计算缓存（按窗格分存）：钉住的行未变化时不重新计算，分栏时不互相覆盖。
     pub(in crate::app) sticky_cache:
         std::collections::HashMap<winc_editor::panes::PaneId, editor::sticky::StickyCache>,

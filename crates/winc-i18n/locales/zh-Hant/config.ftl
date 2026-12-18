@@ -279,6 +279,7 @@ config-value-hidden = （已隱藏）
 config-language-suggest = 無法識別語言「{ $language }」，是否應為「{ $suggestion }」？
 config-format-command-type = { $name } 應為命令字串或 false
 config-run-required = { $name } 應為非空字串，且不能包含空字元
+config-run-java-main = javaMain 應為相對於工作區的 .java 檔案路徑，不能包含 . 或 .. 路徑段
 config-run-string = { $name } 中只能使用不含空字元的字串
 config-run-entry = 「{ $name }」· { $message }
 config-problems = 發現 { $count } 處設定問題

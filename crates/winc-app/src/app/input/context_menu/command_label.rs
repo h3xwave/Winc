@@ -124,6 +124,7 @@ pub(super) fn command_label(command: MenuCommand) -> &'static str {
         | MenuCommand::CompareWithTab(_)
         | MenuCommand::LatexProblem(_)
         | MenuCommand::RunSelect(_)
+        | MenuCommand::JavaRun(_)
         | MenuCommand::NewTerminalShell(_)
         | MenuCommand::NewEditorTerminalShell(_)
         | MenuCommand::OpenRecentFile(_)

@@ -8,6 +8,7 @@ fn config() -> RunConfig {
         command: "cargo run".into(),
         args: vec!["--release".into(), "a b".into(), "it's".into()],
         cwd: Some("crates/api".into()),
+        java_main: None,
         env: vec![("RUST_LOG".into(), "debug info".into())],
     }
 }

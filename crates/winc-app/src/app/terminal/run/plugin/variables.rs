@@ -367,6 +367,7 @@ mod tests {
             command: source.into(),
             args: vec!["${file:path}".into()],
             cwd: Some("${file:dir}/out".into()),
+            java_main: None,
             env: vec![("LABEL".into(), "${setting:label}".into())],
         };
         let dir = Path::new("/work/with space");
@@ -460,6 +461,7 @@ mod tests {
             command: "tool ${files:paths} \"${files:names}\"".into(),
             args: vec!["before".into(), "${files:paths}".into(), "after".into()],
             cwd: None,
+            java_main: None,
             env: Vec::new(),
         };
         let paths = [
@@ -533,6 +535,7 @@ mod tests {
                 .map(Into::into)
                 .into(),
             cwd: None,
+            java_main: None,
             env: Vec::new(),
         };
         // 直接启动、写成 WSL 或 SSH 中 shell 的一个词，以及经 shell 运行时，展开的各项都是参数。
@@ -651,6 +654,7 @@ mod tests {
                 .map(Into::into)
                 .into(),
             cwd: None,
+            java_main: None,
             env: Vec::new(),
         };
         let resolved = resolve(
@@ -698,6 +702,7 @@ mod tests {
                 .map(Into::into)
                 .into(),
             cwd: None,
+            java_main: None,
             env: Vec::new(),
         };
         for (shell, spawned, kind) in [

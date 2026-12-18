@@ -109,6 +109,20 @@ curl --proto '=https' --tlsv1.2 -fLO https://winc.si/releases/arch/install-arch.
 
 便携 ZIP 把设置和状态保存在 `winc.exe` 旁边的 `data` 目录中，没有该目录时保存在用户目录中。
 
+## Java 行号栏启动
+
+在项目的 `.winc/run.json` 中给要显示的启动方案加上可选的 `javaMain`，填相对于该源文件所属工作区目录的 Java 文件路径。打开文件后，在与文件同名的顶层类型的传统 `public static void main(String[] args)` 旁点击 ▶，即可选择该文件绑定的方案。
+
+```json
+{
+  "configurations": [
+    { "name": "Java Dev", "command": "java", "args": ["src/Main.java"], "javaMain": "src/Main.java" }
+  ]
+}
+```
+
+Spring Boot 项目保留原有启动命令、参数和工作目录，只需给需要的方案添加真实入口文件的路径。未绑定的命令仍留在终端的运行菜单。行号栏只检查源文件语法和本文件可见的声明、导入，不解析其他文件或依赖 JAR 的符号；▶ 不代表项目一定可以运行。启动沿用终端和首次运行确认，不自动生成类路径，也不提供内置 Java 断点调试。
+
 ## 命令行
 
 ```bash

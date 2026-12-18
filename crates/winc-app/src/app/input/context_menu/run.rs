@@ -737,6 +737,11 @@ impl App {
             | MenuTarget::CommunityPlugin(_)
             | MenuTarget::PluginChoice(_)
             | MenuTarget::PluginInputChoice(_) => self.run_plugin_target(menu.target, command),
+            MenuTarget::JavaRun(java) => {
+                if let MenuCommand::JavaRun(i) = command {
+                    self.run_java_profile(java, i);
+                }
+            }
             MenuTarget::RunConfigs => match command {
                 MenuCommand::RunSelect(i) => self.select_run_config(i),
                 MenuCommand::RunEdit => self.edit_run_configs(),

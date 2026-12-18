@@ -110,6 +110,8 @@ terminal-image-saved-elsewhere = Saved the clipboard image to { $path }
 
 terminal-shell-select = Select Shell
 terminal-run-select = Select Run Configuration
+terminal-java-run-select = Select Java Run Configuration
+terminal-java-run-stale = The Java entry point or run configuration changed; nothing was started.
 terminal-run-again = Run Again
 terminal-run-confirm = Run “{ $name }”?
 terminal-run-confirm-detail = This command comes from the project’s .winc/run.json and runs with your user permissions. Run it only if you trust this project.

@@ -31,6 +31,8 @@ pub struct RunConfig {
     pub cwd: Option<String>,
     /// 额外的环境变量，每项是（键，值），按键排序。
     pub env: Vec<(String, String)>,
+    /// 相对于工作区目录的 Java 源文件。只有显式绑定的配置才出现在对应 main 的行号栏。
+    pub java_main: Option<String>,
 }
 
 impl RunConfig {
@@ -96,6 +98,7 @@ pub fn detected_run_configs(root: &Path) -> Vec<RunConfig> {
             args: Vec::new(),
             cwd: None,
             env: Vec::new(),
+            java_main: None,
         })
         .collect()
 }
@@ -226,6 +229,24 @@ fn config(item: &Json, problems: &mut Problems) -> Option<RunConfig> {
     } else {
         None
     };
+    let java_main = match item.get("javaMain") {
+        None => None,
+        Some(value) => {
+            let path = value.as_str().map(|s| s.replace('\\', "/"));
+            let Some(path) = path.filter(|path| {
+                path.ends_with(".java")
+                    && !path.contains(':')
+                    && !path.chars().any(char::is_control)
+                    && path.split('/').all(|part| !matches!(part, "" | "." | ".."))
+            }) else {
+                problems
+                    .key("javaMain")
+                    .push(t!("config-run-java-main").to_owned());
+                return None;
+            };
+            Some(path)
+        }
+    };
     let (command, args, env) = command?;
     Some(RunConfig {
         name: name?,
@@ -233,11 +254,12 @@ fn config(item: &Json, problems: &mut Problems) -> Option<RunConfig> {
         args,
         cwd,
         env,
+        java_main,
     })
 }
 
 pub(crate) const CONFIGURATIONS: &str = "configurations";
-pub(crate) const FIELDS: &[&str] = &["name", "command", "args", "cwd", "env"];
+pub(crate) const FIELDS: &[&str] = &["name", "command", "args", "cwd", "env", "javaMain"];
 pub(crate) const SERVER_FIELDS: &[&str] = &["command", "args", "env"];
 type CommandFields = (String, Vec<String>, Vec<(String, String)>);
 
